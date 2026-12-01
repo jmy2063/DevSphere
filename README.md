@@ -44,6 +44,14 @@ ZIP 커밋 SHA가 base/head와 다르면 분석을 중단하며, SHA는 사용�
 단어와 코드 이름의 일치, 정적 그래프 관계만 사용하며 AI 추측은 포함하지 않습니다.
 사용법과 한계는 [요구사항 영향 탐색](docs/REQUIREMENT_EXPLORER.md)을 참고합니다.
 
+## 프로젝트 진단 · 영향 전파 재생 · PR 위험 검사 (2026-12-01)
+
+- **프로젝트 진단**: 업로드 직후 핵심 메서드, API→테이블 흐름, 순환 의존·계층 위반 후보, 테스트 연결 공백을 보여주고 Markdown으로 저장합니다.
+- **영향 전파 재생**: 변경이 단계별로 어디까지 닿는지 근거 경로로 재생합니다.
+- **PR 위험 검사**: `./risk-gate.sh origin/main <프로젝트>` 로 병합 전에 영향 API·테이블·실행할 테스트를 확인하고, 정한 기준을 어기면 실패시킵니다.
+
+규칙과 한계는 [진단·전파 재생·위험 검사](docs/PROJECT_DIAGNOSIS_AND_RISK_GATE.md)를 참고합니다.
+
 ## 자동 검증 항목
 
 - Core regression **62 assertions PASS**
@@ -186,7 +194,8 @@ powershell -ExecutionPolicy Bypass -File .\verify-final-strict.ps1
 
 1. `샘플로 체험` 클릭 (내장 `sample-spring-project.zip` 업로드, `OrderService.createOrder()` 자동 선택)
 2. 직접 준비한 코드는 `ZIP 선택`으로 업로드 후 변경 메서드 선택
-3. `3단계 비교` → LOCAL / FEATURE / SYSTEM 차이 확인
+3. 업로드 직후 `프로젝트 진단`에서 우선 확인할 일과 핵심 메서드를 보고 `이 메서드 분석` → `전파 재생`
+   이어서 `3단계 비교` → LOCAL / FEATURE / SYSTEM 차이 확인
 4. SYSTEM 분석 → Payment / Inventory / Audit / Repository / Entity / Table / API / Test 광역 경로 확인
 5. Impact Path에서 실제 파일/라인 확인
 6. CRI Breakdown + Evidence Confidence 설명

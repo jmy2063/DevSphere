@@ -62,6 +62,7 @@ jobs:
           node tools/snapshot-unit.cjs
           node tools/snapshot-report-unit.cjs
           node tools/review-notes-unit.cjs
+          node tools/impact-wave-unit.cjs
 
       - name: Install browser for UI regression
         working-directory: frontend
@@ -75,6 +76,7 @@ jobs:
           node tools/run-ui-smoke.cjs
           node tools/run-ui-smoke.cjs requirement-browser-smoke.cjs
           node tools/run-ui-smoke.cjs onboarding-browser-smoke.cjs
+          node tools/run-ui-smoke.cjs insight-browser-smoke.cjs
 
       - name: Standalone HTML report browser checks
         timeout-minutes: 2

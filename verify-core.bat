@@ -30,12 +30,26 @@ javac --release 17 -encoding UTF-8 -d "%OUT%" ^
  "%ROOT%backend\src\main\java\com\devsphere\ax\requirement\RequirementTerms.java" ^
  "%ROOT%backend\src\main\java\com\devsphere\ax\requirement\RequirementPlanner.java" ^
  "%ROOT%tools\CoreTestSuite.java" ^
- "%ROOT%tools\RequirementPlannerTest.java"
+ "%ROOT%tools\RequirementPlannerTest.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\model\ProjectInsights.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\insight\ProjectInsightAnalyzer.java" ^
+ "%ROOT%tools\ProjectInsightTest.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\util\FileTrees.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\gate\GateReport.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\gate\CodeLines.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\gate\RiskGate.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\gate\GateMarkdown.java" ^
+ "%ROOT%tools\RiskGateCli.java" ^
+ "%ROOT%tools\RiskGateTest.java"
 if errorlevel 1 goto :fail
 
 java -Dfile.encoding=UTF-8 -cp "%OUT%" CoreTestSuite "%ROOT%sample-project"
 if errorlevel 1 goto :fail
 java -Dfile.encoding=UTF-8 -cp "%OUT%" RequirementPlannerTest "%ROOT%sample-project"
+if errorlevel 1 goto :fail
+java -Dfile.encoding=UTF-8 -cp "%OUT%" ProjectInsightTest "%ROOT%sample-project"
+if errorlevel 1 goto :fail
+java -Dfile.encoding=UTF-8 -cp "%OUT%" RiskGateTest
 if errorlevel 1 goto :fail
 
 rmdir /s /q "%OUT%" >nul 2>nul

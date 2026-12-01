@@ -137,6 +137,13 @@ Ground Truth. They never modify the graph, CRI, evaluation metrics, or compariso
 delta. HTML report exports include them; comparison HTML includes only records
 for the selected analysis. See [review record workflow](REVIEW_NOTES_2026_10_17.md).
 
+## Project Insights
+`GET /api/analysis/{projectId}/insights`
+
+Returns counts, `hotspots` (ranked by reaching APIs, then callers), `apiFlows`, `cycles`, `layerIssues`, `hubs`,
+test-link counts with `unlinkedClasses`, deterministic `actions` and `notes`. Lists are capped; the matching
+`...Count` field keeps the total. An unknown project id returns 400. See `docs/PROJECT_DIAGNOSIS_AND_RISK_GATE.md`.
+
 ## Requirement Impact Plan
 `POST /api/analysis/{projectId}/requirement-plan`
 

@@ -1,6 +1,7 @@
 // Browser check for requirement impact exploration. API responses are mocked.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const {emptyInsights}=require('./insight-test-support.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 
@@ -29,6 +30,7 @@ async function main(){
         assert.deepEqual(route.request().postDataJSON(),{requirement:'주문 취소 <b>',scope:'FEATURE'});
         return fail?route.fulfill({status:400,json:{message:'Fixture plan failed'}}):route.fulfill({json:plan});
       }
+      if(url.pathname.endsWith('/insights'))return route.fulfill({json:emptyInsights()});
       throw new Error('Unexpected API request '+url.pathname);
     });
     await page.goto(process.env.UI_URL||'http://127.0.0.1:5173');

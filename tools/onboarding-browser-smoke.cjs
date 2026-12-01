@@ -1,6 +1,7 @@
 // Browser check for the first-run flow: offline guidance and the one-click sample. API responses are mocked.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const {emptyInsights}=require('./insight-test-support.cjs');
 
 async function main(){
   const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
@@ -21,6 +22,7 @@ async function main(){
         assert.ok(body.includes(Buffer.from('PK\u0003\u0004')),'The bundled sample is a real ZIP');
         return route.fulfill({json:{projectId:'sample',analyzedClasses:1,nodeCount:2,edgeCount:0,analysisDurationMs:5,controllers:0,services:1,repositories:0,entities:0,methods:1,apis:0,tests:0,nodes,edges:[],warnings:[]}});
       }
+      if(url.pathname.endsWith('/insights'))return route.fulfill({json:emptyInsights()});
       throw new Error('Unexpected API request '+url.pathname);
     });
     await page.goto(process.env.UI_URL||'http://127.0.0.1:5173');

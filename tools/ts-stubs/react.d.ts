@@ -2,6 +2,7 @@ declare module 'react' {
   export type ReactNode = JSX.Element | string | number | boolean | null | undefined | Iterable<ReactNode>;
   export type SetStateAction<T> = T | ((prev:T)=>T);
   export type Dispatch<A> = (value:A)=>void;
+  export type Ref<T> = {current:T|null} | ((value:T|null)=>void) | null;
 
   export interface ChangeEvent<T = Element> { target:T; currentTarget:T; }
   export interface DragEvent<T = Element> {
@@ -48,6 +49,8 @@ type _DivProps = {
 };
 
 declare namespace JSX {
+  // React accepts `key` on every element, including custom components.
+  interface IntrinsicAttributes { key?: any }
   interface IntrinsicElements {
     input: _InputProps;
     select: _SelectProps;

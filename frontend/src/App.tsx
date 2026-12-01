@@ -10,6 +10,8 @@ import ResultSnapshot from './components/ResultSnapshot';
 import EvidencePathPanel from './components/EvidencePathPanel';
 import SavedReviews from './components/SavedReviews';
 import RequirementPanel from './components/RequirementPanel';
+import InsightsPanel from './components/InsightsPanel';
+import ImpactWave from './components/ImpactWave';
 import {parseGithubPrUrl} from './lib/github-url';
 import {buildHtmlReport,type ReportData} from './lib/report';
 import {
@@ -52,6 +54,7 @@ export default function App(){
   const [inspectedNodeId,setInspectedNodeId]=useState('');
   const snapshotRef=useRef<HTMLElement>(null);
   const analysisRef=useRef<HTMLElement>(null);
+  const insightsRef=useRef<HTMLElement>(null);
 
   function checkServer(){
     return health().then(value=>{setServer(value);setServerDown(false)}).catch(()=>{setServer(null);setServerDown(true)});
@@ -60,8 +63,8 @@ export default function App(){
   useEffect(()=>{
     if(!summary)return;
     const frame=requestAnimationFrame(()=>{
-      analysisRef.current?.scrollIntoView({behavior:'smooth',block:'start'});
-      analysisRef.current?.focus({preventScroll:true});
+      insightsRef.current?.scrollIntoView({behavior:'smooth',block:'start'});
+      insightsRef.current?.focus({preventScroll:true});
     });
     return ()=>cancelAnimationFrame(frame);
   },[summary]);
@@ -110,9 +113,11 @@ export default function App(){
     }catch{setError('샘플 프로젝트를 불러오지 못했습니다. 저장소의 sample-spring-project.zip을 직접 선택해주세요.');return}
     await analyzeFile(file,'OrderService.createOrder()');
   }
-  async function runImpact(){
-    if(!summary||!selected||busy)return;setBusy(true);setBusyLabel('영향 경로를 분석하고 있습니다…');setError('');clearOutputs();
-    try{setResult(await impact(summary.projectId,selected,scope,scopeInfo[scope].depth))}catch(e){setError(messageOf(e))}finally{setBusy(false);setBusyLabel('')}
+  async function runImpact(target=selected){
+    if(!summary||!target||busy)return;setBusy(true);setBusyLabel('영향 경로를 분석하고 있습니다…');setError('');clearOutputs();
+    if(target!==selected){setSelected(target);setQuery('')}
+    setInspectedNodeId(target);
+    try{setResult(await impact(summary.projectId,target,scope,scopeInfo[scope].depth))}catch(e){setError(messageOf(e))}finally{setBusy(false);setBusyLabel('')}
   }
   async function runComparison(){
     if(!summary||!selected||busy)return;setBusy(true);setBusyLabel('분석 범위를 비교하고 있습니다…');setError('');clearOutputs();
@@ -208,11 +213,18 @@ export default function App(){
       {summary?<div className="panel metric-panel"><Metric label="Classes" value={summary.analyzedClasses}/><Metric label="Nodes" value={summary.nodeCount}/><Metric label="Edges" value={summary.edgeCount}/><Metric label="Methods" value={summary.methods}/><Metric label="APIs" value={summary.apis}/><Metric label="Analyze" value={`${summary.analysisDurationMs}ms`}/></div>:<div className="panel metric-empty"><Network size={26}/><b>분석 준비</b><span>ZIP을 업로드하면 프로젝트 구조와 분석 대상을 보여드립니다.</span></div>}
     </section>
 
+    {summary&&<nav className="quick-nav" aria-label="바로가기">
+      <a href="#project-insights">① 프로젝트 진단</a><a href="#change-analysis">② 변경 영향 분석</a><a href="#requirement-explorer">③ 요구사항 탐색</a>
+    </nav>}
+    {summary&&<InsightsPanel key={`insights-${summary.projectId}`} sectionRef={insightsRef} projectId={summary.projectId} disabled={busy} onAnalyze={id=>void runImpact(id)} onInspect={inspectNode}/>}
+
     {(result||comparison||prReport)&&<section ref={snapshotRef} tabIndex={-1} className="result-snapshot" aria-label="핵심 분석 결과">
       <ResultSnapshot result={result} comparison={comparison} report={prReport} scope={scope} onDetails={()=>document.getElementById('detailed-results')?.scrollIntoView({behavior:'smooth',block:'start'})} onFocusPath={focusPath} onInspectNode={inspectNode}/>
     </section>}
 
-    <section className="workspace">
+    {result&&<ImpactWave result={result} onInspect={inspectNode}/>}
+
+    <section id="change-analysis" className="workspace">
       <div className="graph-section">
         <div className="section-heading"><div><Network/><span>Software Knowledge Graph</span></div>{summary&&<small>{summary.projectId}</small>}</div>
         {focusedPath&&<div className="graph-focus-status"><span>근거 경로 · {focusedPath.steps.length}개 노드</span><button className="review-button" onClick={()=>setFocusedPath(null)}>전체 그래프로 돌아가기</button></div>}
