@@ -136,3 +136,20 @@ These records are user claims, not authenticated reviews, executed tests, or
 Ground Truth. They never modify the graph, CRI, evaluation metrics, or comparison
 delta. HTML report exports include them; comparison HTML includes only records
 for the selected analysis. See [review record workflow](REVIEW_NOTES_2026_10_17.md).
+
+## Requirement Impact Plan
+`POST /api/analysis/{projectId}/requirement-plan`
+
+```json
+{
+  "requirement": "주문 취소 기능을 추가하고 결제를 환불해야 한다",
+  "scope": "FEATURE"
+}
+```
+
+- `requirement`: required, up to 2000 characters
+- `scope`: LOCAL / FEATURE (default) / SYSTEM
+
+Returns `matchedTerms`, `unmatchedTerms`, `candidates`, `apis`, `dataTargets`, ordered `tasks`,
+`testPriorities`, `testGaps`, `maxRiskScore`, `riskLevel` and `notes`.
+`riskLevel` is `NONE` when no existing code matches. See `docs/REQUIREMENT_EXPLORER.md`.

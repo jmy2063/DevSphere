@@ -9,6 +9,7 @@ import GithubReportPanel from './components/GithubReportPanel';
 import ResultSnapshot from './components/ResultSnapshot';
 import EvidencePathPanel from './components/EvidencePathPanel';
 import SavedReviews from './components/SavedReviews';
+import RequirementPanel from './components/RequirementPanel';
 import {parseGithubPrUrl} from './lib/github-url';
 import {buildHtmlReport,type ReportData} from './lib/report';
 import {
@@ -188,7 +189,7 @@ export default function App(){
 
       <aside ref={analysisRef} tabIndex={-1} aria-label="변경점 분석 입력">
         <div className="section-heading"><div><GitBranch/><span>2. 변경점 선택</span></div>{summary&&(result||comparison||prReport||evaluation)&&<div className="report-actions"><button className="review-button" onClick={()=>exportReport('html')} disabled={busy} title="HTML 검토 보고서 저장">HTML 보고서</button><button className="icon-action" onClick={()=>exportReport()} disabled={busy} title="JSON 결과 저장" aria-label="JSON 결과 저장"><Download size={16}/></button></div>}</div>
-        <p className="analysis-intro">메서드를 직접 선택하거나 아래에 GitHub PR 주소를 붙여 넣으세요.</p>
+        <p className="analysis-intro">메서드를 직접 선택하거나 아래에 GitHub PR 주소를 붙여 넣으세요.{summary&&<> 아직 변경 전이라면 <a className="req-link" href="#requirement-explorer">요구사항으로 탐색</a>하세요.</>}</p>
         <label className="field-label" htmlFor="node-query">분석 대상 검색</label><div className="search"><Search size={16}/><input id="node-query" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Method, Service, Controller…" disabled={!summary||busy}/></div>
         <label className="field-label" htmlFor="selected-node">변경 시작점</label><select id="selected-node" value={selected} onChange={e=>{clearOutputs();setSelected(e.target.value);setInspectedNodeId(e.target.value)}} disabled={!summary||busy}>{candidates.map(n=><option key={n.id} value={n.id}>{n.type} · {n.name}{n.id===selected&&!candidateSearch.nodes.some(item=>item.id===n.id)?' · 현재 선택':''}</option>)}</select>
         {summary&&<p className="candidate-status" role="status">{query.trim()?`검색 결과 ${candidateSearch.total}개`:`분석 가능한 노드 ${candidateSearch.total}개`}{candidateSearch.total>500?' · 처음 500개 표시':''}{selectedNode&&!candidateSearch.nodes.some(n=>n.id===selectedNode.id)?' · 현재 선택은 목록에 유지':''}</p>}
@@ -230,6 +231,7 @@ export default function App(){
     <section id="detailed-results" className="result-workspace" aria-label="상세 분석 결과">
       {result?<RiskPanel result={result} onFocus={focusPath}/>:comparison?<ComparisonPanel value={comparison} onFocus={focusPath} onInspect={inspectNode}/>:prReport?<GithubReportPanel report={prReport}><PrPanel rows={prReport.results} onFocus={focusPath}/></GithubReportPanel>:null}
     </section>
+    {summary&&<div key={summary.projectId}><RequirementPanel projectId={summary.projectId} scope={scope} disabled={busy} onInspect={inspectNode}/></div>}
     <footer>AST → Method-level Graph → Confidence-weighted Traversal → Blast Radius → Change Risk Index → Ground Truth Metrics → Grounded AI Explanation</footer>
   </main>
 }

@@ -26,10 +26,16 @@ javac --release 17 -encoding UTF-8 -d "%OUT%" ^
  "%ROOT%backend\src\main\java\com\devsphere\ax\impact\ChangedNodeLocator.java" ^
  "%ROOT%backend\src\main\java\com\devsphere\ax\util\SafeZip.java" ^
  "%ROOT%backend\src\main\java\com\devsphere\ax\util\UnifiedDiffParser.java" ^
- "%ROOT%tools\CoreTestSuite.java"
+ "%ROOT%backend\src\main\java\com\devsphere\ax\model\RequirementPlan.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\requirement\RequirementTerms.java" ^
+ "%ROOT%backend\src\main\java\com\devsphere\ax\requirement\RequirementPlanner.java" ^
+ "%ROOT%tools\CoreTestSuite.java" ^
+ "%ROOT%tools\RequirementPlannerTest.java"
 if errorlevel 1 goto :fail
 
 java -Dfile.encoding=UTF-8 -cp "%OUT%" CoreTestSuite "%ROOT%sample-project"
+if errorlevel 1 goto :fail
+java -Dfile.encoding=UTF-8 -cp "%OUT%" RequirementPlannerTest "%ROOT%sample-project"
 if errorlevel 1 goto :fail
 
 rmdir /s /q "%OUT%" >nul 2>nul

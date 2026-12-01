@@ -71,7 +71,9 @@ jobs:
         timeout-minutes: 3
         env:
           BROWSER_CHANNEL: chromium
-        run: node tools/run-ui-smoke.cjs
+        run: |
+          node tools/run-ui-smoke.cjs
+          node tools/run-ui-smoke.cjs requirement-browser-smoke.cjs
 
       - name: Standalone HTML report browser checks
         timeout-minutes: 2
