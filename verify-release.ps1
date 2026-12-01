@@ -1,7 +1,7 @@
 param([switch]$Strict)
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-Write-Host "=== DevSphere AX 4.0 Release Verification ===" -ForegroundColor Cyan
+Write-Host "=== DevSphere AX 5.0 Release Verification ===" -ForegroundColor Cyan
 
 function Require-Command($Name) {
   $cmd = Get-Command $Name -ErrorAction SilentlyContinue

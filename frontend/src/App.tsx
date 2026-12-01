@@ -9,6 +9,9 @@ import GithubReportPanel from './components/GithubReportPanel';
 import ResultSnapshot from './components/ResultSnapshot';
 import EvidencePathPanel from './components/EvidencePathPanel';
 import SavedReviews from './components/SavedReviews';
+import RequirementPanel from './components/RequirementPanel';
+import InsightsPanel from './components/InsightsPanel';
+import ImpactWave from './components/ImpactWave';
 import {parseGithubPrUrl} from './lib/github-url';
 import {buildHtmlReport,type ReportData} from './lib/report';
 import {
@@ -39,6 +42,7 @@ export default function App(){
   const [query,setQuery]=useState('');
   const [scope,setScope]=useState<AnalysisScope>('FEATURE');
   const [server,setServer]=useState<Health|null>(null);
+  const [serverDown,setServerDown]=useState(false);
   const [owner,setOwner]=useState('');
   const [repo,setRepo]=useState('');
   const [pr,setPr]=useState('');
@@ -50,13 +54,17 @@ export default function App(){
   const [inspectedNodeId,setInspectedNodeId]=useState('');
   const snapshotRef=useRef<HTMLElement>(null);
   const analysisRef=useRef<HTMLElement>(null);
+  const insightsRef=useRef<HTMLElement>(null);
 
-  useEffect(()=>{health().then(setServer).catch(()=>setServer(null))},[]);
+  function checkServer(){
+    return health().then(value=>{setServer(value);setServerDown(false)}).catch(()=>{setServer(null);setServerDown(true)});
+  }
+  useEffect(()=>{void checkServer()},[]);
   useEffect(()=>{
     if(!summary)return;
     const frame=requestAnimationFrame(()=>{
-      analysisRef.current?.scrollIntoView({behavior:'smooth',block:'start'});
-      analysisRef.current?.focus({preventScroll:true});
+      insightsRef.current?.scrollIntoView({behavior:'smooth',block:'start'});
+      insightsRef.current?.focus({preventScroll:true});
     });
     return ()=>cancelAnimationFrame(frame);
   },[summary]);
@@ -83,19 +91,33 @@ export default function App(){
     setResult(null);setComparison(null);setPrReport(null);setEvaluation(null);
   }
 
-  async function analyzeFile(file:File){
+  async function analyzeFile(file:File,preferredName?:string){
     if(busy)return;
     setBusy(true);setBusyLabel('프로젝트를 분석하고 있습니다…');setError('');
     try{
       const next=await uploadZip(file);
       clearOutputs();setSummary(next);setQuery('');setGroundTruth('');setUploadedRevision('');setReviewProjectKey('');
-      const first=next.nodes.find(n=>n.type==='SERVICE')?.id||next.nodes.find(n=>n.type==='CONTROLLER')?.id||next.nodes[0]?.id||'';
+      const first=next.nodes.find(n=>preferredName&&n.type==='METHOD'&&n.name===preferredName)?.id||next.nodes.find(n=>n.type==='SERVICE')?.id||next.nodes.find(n=>n.type==='CONTROLLER')?.id||next.nodes[0]?.id||'';
       setSelected(first);setInspectedNodeId(first);
     }catch(e){setError(messageOf(e))}finally{setBusy(false);setBusyLabel('')}
   }
-  async function runImpact(){
-    if(!summary||!selected||busy)return;setBusy(true);setBusyLabel('영향 경로를 분석하고 있습니다…');setError('');clearOutputs();
-    try{setResult(await impact(summary.projectId,selected,scope,scopeInfo[scope].depth))}catch(e){setError(messageOf(e))}finally{setBusy(false);setBusyLabel('')}
+  async function loadSample(){
+    if(busy)return;setError('');
+    let file:File;
+    try{
+      const response=await fetch('/sample-spring-project.zip');
+      const bytes=response.ok?await response.arrayBuffer():new ArrayBuffer(0);
+      const head=new Uint8Array(bytes.slice(0,2));
+      if(head[0]!==0x50||head[1]!==0x4b)throw new Error('missing');
+      file=new File([bytes],'sample-spring-project.zip',{type:'application/zip'});
+    }catch{setError('샘플 프로젝트를 불러오지 못했습니다. 저장소의 sample-spring-project.zip을 직접 선택해주세요.');return}
+    await analyzeFile(file,'OrderService.createOrder()');
+  }
+  async function runImpact(target=selected){
+    if(!summary||!target||busy)return;setBusy(true);setBusyLabel('영향 경로를 분석하고 있습니다…');setError('');clearOutputs();
+    if(target!==selected){setSelected(target);setQuery('')}
+    setInspectedNodeId(target);
+    try{setResult(await impact(summary.projectId,target,scope,scopeInfo[scope].depth))}catch(e){setError(messageOf(e))}finally{setBusy(false);setBusyLabel('')}
   }
   async function runComparison(){
     if(!summary||!selected||busy)return;setBusy(true);setBusyLabel('분석 범위를 비교하고 있습니다…');setError('');clearOutputs();
@@ -159,25 +181,50 @@ export default function App(){
       <span className={result||comparison||prReport?'current':''}><b>3</b> 결과와 근거 확인</span>
     </div>
     {busyLabel&&<p className="flow-status" role="status">{busyLabel}</p>}
+    {serverDown&&<div className="offline-help"><AlertTriangle size={16}/><span>분석 서버에 연결할 수 없습니다. <b>run-backend.bat</b>(또는 IntelliJ의 bootRun)을 실행한 뒤 다시 확인해주세요.</span><button type="button" className="review-button" onClick={()=>void checkServer()}>다시 확인</button></div>}
+    <details className="usage-guide">
+      <summary>처음 사용하시나요? 사용 순서와 용어</summary>
+      <ol>
+        <li>프로젝트 ZIP을 올립니다. 준비한 코드가 없으면 <b>샘플로 체험</b>을 누르세요.</li>
+        <li>바꾸려는 메서드를 고르고 범위를 정한 뒤 분석합니다. GitHub PR 주소나 요구사항 문장으로도 시작할 수 있습니다.</li>
+        <li>위험지수 → 영향 대상 → 근거 경로 → 회귀 테스트 후보 순서로 확인합니다.</li>
+      </ol>
+      <dl>
+        <dt>범위</dt><dd>LOCAL은 2단계, FEATURE는 4단계, SYSTEM은 최대 6단계까지 관계를 따라갑니다.</dd>
+        <dt>CRI</dt><dd>그래프 근거로 계산한 0–100 상대 위험지수입니다. 장애 확률이 아닙니다. 0–24 LOW, 25–49 MEDIUM, 50–74 HIGH, 75–100 CRITICAL.</dd>
+        <dt>Blast Radius</dt><dd>영향 후보로 잡힌 구조 요소의 수입니다.</dd>
+        <dt>Evidence</dt><dd>코드에서 확인한 관계의 신뢰도입니다. 낮은 경로는 탐색에서 제외합니다.</dd>
+      </dl>
+    </details>
     <SavedReviews getCurrent={currentReport} available={!busy&&Boolean(result||comparison||prReport||evaluation)} comparisonKey={reviewProjectKey} onKeyChange={setReviewProjectKey}/>
 
     <section className="top-grid">
       <div className={`panel uploader ${dragging?'dragging':''}`} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={()=>setDragging(false)} onDrop={drop}>
         <div className="icon-box"><UploadCloud size={28}/></div><div><h2>1. Spring 프로젝트 업로드</h2><p>{summary?`준비 완료 · ${summary.projectId}`:'Java/Spring 프로젝트 ZIP을 선택하세요. 업로드 후 변경 메서드 또는 PR을 분석할 수 있습니다.'}</p></div>
-        <label className="upload-button">{busy?'처리 중…':summary?'다른 ZIP 선택':'ZIP 선택'}<input type="file" accept=".zip" disabled={busy} onChange={e=>{
-          const file=e.currentTarget.files?.[0];
-          e.currentTarget.value='';
-          if(file)void analyzeFile(file);
-        }}/></label>
+        <div className="upload-actions">
+          <label className="upload-button">{busy?'처리 중…':summary?'다른 ZIP 선택':'ZIP 선택'}<input type="file" accept=".zip" disabled={busy} onChange={e=>{
+            const file=e.currentTarget.files?.[0];
+            e.currentTarget.value='';
+            if(file)void analyzeFile(file);
+          }}/></label>
+          {!summary&&<button type="button" className="sample-button" disabled={busy} onClick={()=>void loadSample()}>샘플로 체험</button>}
+        </div>
       </div>
       {summary?<div className="panel metric-panel"><Metric label="Classes" value={summary.analyzedClasses}/><Metric label="Nodes" value={summary.nodeCount}/><Metric label="Edges" value={summary.edgeCount}/><Metric label="Methods" value={summary.methods}/><Metric label="APIs" value={summary.apis}/><Metric label="Analyze" value={`${summary.analysisDurationMs}ms`}/></div>:<div className="panel metric-empty"><Network size={26}/><b>분석 준비</b><span>ZIP을 업로드하면 프로젝트 구조와 분석 대상을 보여드립니다.</span></div>}
     </section>
+
+    {summary&&<nav className="quick-nav" aria-label="바로가기">
+      <a href="#project-insights">① 프로젝트 진단</a><a href="#change-analysis">② 변경 영향 분석</a><a href="#requirement-explorer">③ 요구사항 탐색</a>
+    </nav>}
+    {summary&&<InsightsPanel key={`insights-${summary.projectId}`} sectionRef={insightsRef} projectId={summary.projectId} disabled={busy} onAnalyze={id=>void runImpact(id)} onInspect={inspectNode}/>}
 
     {(result||comparison||prReport)&&<section ref={snapshotRef} tabIndex={-1} className="result-snapshot" aria-label="핵심 분석 결과">
       <ResultSnapshot result={result} comparison={comparison} report={prReport} scope={scope} onDetails={()=>document.getElementById('detailed-results')?.scrollIntoView({behavior:'smooth',block:'start'})} onFocusPath={focusPath} onInspectNode={inspectNode}/>
     </section>}
 
-    <section className="workspace">
+    {result&&<ImpactWave result={result} onInspect={inspectNode}/>}
+
+    <section id="change-analysis" className="workspace">
       <div className="graph-section">
         <div className="section-heading"><div><Network/><span>Software Knowledge Graph</span></div>{summary&&<small>{summary.projectId}</small>}</div>
         {focusedPath&&<div className="graph-focus-status"><span>근거 경로 · {focusedPath.steps.length}개 노드</span><button className="review-button" onClick={()=>setFocusedPath(null)}>전체 그래프로 돌아가기</button></div>}
@@ -188,7 +235,7 @@ export default function App(){
 
       <aside ref={analysisRef} tabIndex={-1} aria-label="변경점 분석 입력">
         <div className="section-heading"><div><GitBranch/><span>2. 변경점 선택</span></div>{summary&&(result||comparison||prReport||evaluation)&&<div className="report-actions"><button className="review-button" onClick={()=>exportReport('html')} disabled={busy} title="HTML 검토 보고서 저장">HTML 보고서</button><button className="icon-action" onClick={()=>exportReport()} disabled={busy} title="JSON 결과 저장" aria-label="JSON 결과 저장"><Download size={16}/></button></div>}</div>
-        <p className="analysis-intro">메서드를 직접 선택하거나 아래에 GitHub PR 주소를 붙여 넣으세요.</p>
+        <p className="analysis-intro">메서드를 직접 선택하거나 아래에 GitHub PR 주소를 붙여 넣으세요.{summary&&<> 아직 변경 전이라면 <a className="req-link" href="#requirement-explorer">요구사항으로 탐색</a>하세요.</>}</p>
         <label className="field-label" htmlFor="node-query">분석 대상 검색</label><div className="search"><Search size={16}/><input id="node-query" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Method, Service, Controller…" disabled={!summary||busy}/></div>
         <label className="field-label" htmlFor="selected-node">변경 시작점</label><select id="selected-node" value={selected} onChange={e=>{clearOutputs();setSelected(e.target.value);setInspectedNodeId(e.target.value)}} disabled={!summary||busy}>{candidates.map(n=><option key={n.id} value={n.id}>{n.type} · {n.name}{n.id===selected&&!candidateSearch.nodes.some(item=>item.id===n.id)?' · 현재 선택':''}</option>)}</select>
         {summary&&<p className="candidate-status" role="status">{query.trim()?`검색 결과 ${candidateSearch.total}개`:`분석 가능한 노드 ${candidateSearch.total}개`}{candidateSearch.total>500?' · 처음 500개 표시':''}{selectedNode&&!candidateSearch.nodes.some(n=>n.id===selectedNode.id)?' · 현재 선택은 목록에 유지':''}</p>}
@@ -230,6 +277,7 @@ export default function App(){
     <section id="detailed-results" className="result-workspace" aria-label="상세 분석 결과">
       {result?<RiskPanel result={result} onFocus={focusPath}/>:comparison?<ComparisonPanel value={comparison} onFocus={focusPath} onInspect={inspectNode}/>:prReport?<GithubReportPanel report={prReport}><PrPanel rows={prReport.results} onFocus={focusPath}/></GithubReportPanel>:null}
     </section>
+    {summary&&<div key={summary.projectId}><RequirementPanel projectId={summary.projectId} scope={scope} disabled={busy} onInspect={inspectNode}/></div>}
     <footer>AST → Method-level Graph → Confidence-weighted Traversal → Blast Radius → Change Risk Index → Ground Truth Metrics → Grounded AI Explanation</footer>
   </main>
 }

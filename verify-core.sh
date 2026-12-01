@@ -15,5 +15,16 @@ javac --release 17 -encoding UTF-8 -d "$OUT" \
   "$ROOT"/backend/src/main/java/com/devsphere/ax/impact/ChangedNodeLocator.java \
   "$ROOT"/backend/src/main/java/com/devsphere/ax/util/SafeZip.java \
   "$ROOT"/backend/src/main/java/com/devsphere/ax/util/UnifiedDiffParser.java \
-  "$ROOT"/tools/CoreTestSuite.java
+  "$ROOT"/backend/src/main/java/com/devsphere/ax/requirement/*.java \
+  "$ROOT"/backend/src/main/java/com/devsphere/ax/insight/*.java \
+  "$ROOT"/backend/src/main/java/com/devsphere/ax/gate/*.java \
+  "$ROOT"/backend/src/main/java/com/devsphere/ax/util/FileTrees.java \
+  "$ROOT"/tools/CoreTestSuite.java \
+  "$ROOT"/tools/RequirementPlannerTest.java \
+  "$ROOT"/tools/ProjectInsightTest.java \
+  "$ROOT"/tools/RiskGateCli.java \
+  "$ROOT"/tools/RiskGateTest.java
 java -Dfile.encoding=UTF-8 -cp "$OUT" CoreTestSuite "$ROOT/sample-project"
+java -Dfile.encoding=UTF-8 -cp "$OUT" RequirementPlannerTest "$ROOT/sample-project"
+java -Dfile.encoding=UTF-8 -cp "$OUT" ProjectInsightTest "$ROOT/sample-project"
+java -Dfile.encoding=UTF-8 -cp "$OUT" RiskGateTest

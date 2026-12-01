@@ -143,3 +143,37 @@ export async function evaluateGroundTruth(
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nodeId,scope,maxDepth,expectedTargets,topK})
   });
 }
+
+export type RequirementCandidate = {nodeId:string;name:string;type:string;sourcePath:string;line:number;score:number;matchedTerms:string[];seed:boolean};
+export type RequirementTarget = {nodeId:string;name:string;type:string;sourcePath:string;line:number;basis:'MATCHED'|'CONNECTED';reason:string};
+export type RequirementTask = {order:number;layer:string;title:string;targets:RequirementTarget[];omittedTargets:number;checks:string[]};
+export type TestPriority = {rank:number;nodeId:string;name:string;sourcePath:string;line:number;score:number;reason:string};
+export type RequirementPlan = {
+  requirement:string;scope:AnalysisScope;matchedTerms:string[];unmatchedTerms:string[];candidates:RequirementCandidate[];
+  apis:string[];dataTargets:string[];tasks:RequirementTask[];testPriorities:TestPriority[];testGaps:string[];
+  maxRiskScore:number;riskLevel:'NONE'|'LOW'|'MEDIUM'|'HIGH'|'CRITICAL';notes:string[];
+};
+
+export async function requirementPlan(projectId:string,requirement:string,scope:AnalysisScope):Promise<RequirementPlan>{
+  if(!requirement.trim())throw new Error('요구사항을 입력해주세요.');
+  return request<RequirementPlan>(`${API}/api/analysis/${encodeURIComponent(projectId)}/requirement-plan`,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:requirement.trim(),scope})
+  });
+}
+
+export type ClassRef = {nodeId:string;name:string;type:string;sourcePath:string;line:number};
+export type Hotspot = {nodeId:string;name:string;sourcePath:string;line:number;apiReach:number;callerReach:number;ownerHasTest:boolean};
+export type DependencyCycle = {size:number;members:ClassRef[];examplePath:string[];entityOnly:boolean};
+export type LayerIssue = {severity:'HIGH'|'CHECK';rule:string;from:ClassRef;to:ClassRef};
+export type ApiFlow = {apiId:string;name:string;handler:string;services:string[];repositories:string[];tables:string[]};
+export type ProjectInsights = {
+  productionClasses:number;testClasses:number;methods:number;apiCount:number;tableCount:number;rankedMethods:number;
+  hotspots:Hotspot[];testTargetClasses:number;testLinkedClasses:number;unlinkedClasses:ClassRef[];
+  cycleCount:number;cycles:DependencyCycle[];layerIssueCount:number;layerIssues:LayerIssue[];apiFlows:ApiFlow[];
+  hubs:{type:ClassRef;dependents:number;dependencies:number}[];
+  actions:{severity:'HIGH'|'CHECK';title:string;detail:string;nodeId:string}[];notes:string[];
+};
+
+export async function projectInsights(projectId:string):Promise<ProjectInsights>{
+  return request<ProjectInsights>(`${API}/api/analysis/${encodeURIComponent(projectId)}/insights`,{},60_000);
+}

@@ -58,6 +58,34 @@ class AnalysisHttpIntegrationTest {
         assertEquals(200,request(base,"DELETE",null).statusCode());
         assertEquals(400,request(base+"/graph","GET",null).statusCode());
     }
+    @Test void requirementPlanIsServedThroughHttp()throws Exception{
+        var upload=upload("src/demo/Repo.java","package demo; import org.springframework.data.repository.CrudRepository; class Customer {} interface CustomerRepository extends CrudRepository<Customer,Long> { Customer findById(long id); }");
+        assertEquals(200,upload.statusCode(),upload.body());
+        String base="/api/analysis/"+mapper.readTree(upload.body()).path("projectId").asText();
+        var response=request(base+"/requirement-plan","POST","{\"requirement\":\"customer lookup by find\",\"scope\":\"LOCAL\"}");
+        assertEquals(200,response.statusCode(),response.body());
+        JsonNode plan=mapper.readTree(response.body());
+        assertEquals("LOCAL",plan.path("scope").asText());
+        assertTrue(plan.path("candidates").size()>0,response.body());
+        assertTrue(plan.path("tasks").size()>0,response.body());
+        assertTrue(plan.path("testPriorities").isArray());
+        assertEquals(400,request(base+"/requirement-plan","POST","{\"requirement\":\" \"}").statusCode());
+        assertEquals(400,request("/api/analysis/unknown/requirement-plan","POST","{\"requirement\":\"customer\"}").statusCode());
+        assertEquals(200,request(base,"DELETE",null).statusCode());
+    }
+    @Test void projectInsightsAreServedThroughHttp()throws Exception{
+        var upload=upload("src/demo/Repo.java","package demo; import org.springframework.data.repository.CrudRepository; class Customer {} interface CustomerRepository extends CrudRepository<Customer,Long> { Customer findById(long id); }");
+        assertEquals(200,upload.statusCode(),upload.body());
+        String base="/api/analysis/"+mapper.readTree(upload.body()).path("projectId").asText();
+        var response=request(base+"/insights","GET",null);
+        assertEquals(200,response.statusCode(),response.body());
+        JsonNode value=mapper.readTree(response.body());
+        assertTrue(value.path("productionClasses").asInt()>0,response.body());
+        assertTrue(value.path("hotspots").isArray());
+        assertTrue(value.path("notes").size()>0,response.body());
+        assertEquals(400,request("/api/analysis/unknown/insights","GET",null).statusCode());
+        assertEquals(200,request(base,"DELETE",null).statusCode());
+    }
     @Test void unsafeZipIsRejectedByActualUploadEndpoint()throws Exception{
         var response=upload("../Escape.java","class Escape {}");
         assertEquals(400,response.statusCode(),response.body());

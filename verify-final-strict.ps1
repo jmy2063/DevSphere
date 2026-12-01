@@ -1,7 +1,7 @@
 param([switch]$SkipNetworkAudit)
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-Write-Host "=== DevSphere AX 4.0 STRICT QUALITY GATE ===" -ForegroundColor Cyan
+Write-Host "=== DevSphere AX 5.0 STRICT QUALITY GATE ===" -ForegroundColor Cyan
 
 function Need($Name) {
   $cmd = Get-Command $Name -ErrorAction SilentlyContinue

@@ -1,7 +1,7 @@
 # DevSphere AX 5.0 — Quality Verification Report
 
 검증일: 2026-09-29
-릴리스 성격: Zero-Known-Defect Quality-Hardened Release Candidate
+릴리스 성격: Release Candidate (2026-09-29 시점 기록)
 
 ## 자동 검증 결과
 

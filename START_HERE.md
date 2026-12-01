@@ -1,6 +1,6 @@
 # DevSphere AX 5.0 — START HERE
 
-혼자 제출·발표 준비를 진행할 때는 [MVP 완료 체크리스트](docs/MVP_FINISH_CHECKLIST.md)의 순서와 완료 기준을 먼저 확인하세요.
+제출·발표 준비를 진행할 때는 [MVP 완료 체크리스트](docs/MVP_FINISH_CHECKLIST.md)의 순서와 완료 기준을 먼저 확인하세요.
 
 ## 0. 설치형 배포본
 
@@ -64,8 +64,8 @@ powershell -ExecutionPolicy Bypass -File .\verify-final-strict.ps1
 
 ## 5. 발표 데모
 
-1. `sample-spring-project.zip` 업로드
-2. `OrderService.createOrder()` 선택
+1. `샘플로 체험` 클릭 (`OrderService.createOrder()` 자동 선택)
+2. 직접 준비한 코드는 `ZIP 선택`으로 업로드
 3. LOCAL / FEATURE / SYSTEM 3단계 비교
 4. SYSTEM 광역 Blast Radius
 5. source file + line Evidence Path

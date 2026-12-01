@@ -1,4 +1,4 @@
-# DevSphere AX 5.0 — Zero-Known-Defect Quality-Hardened Release
+# DevSphere AX 5.0
 
 **Software Knowledge Graph + AI Agent 기반 엔터프라이즈 SW 변경 리스크 분석 플랫폼**
 
@@ -37,7 +37,22 @@ ZIP 커밋 SHA가 base/head와 다르면 분석을 중단하며, SHA는 사용�
 같은 컨트롤러의 별도 API로 퍼지던 오탐 3개를 수정했으며, 원본 patch 검증과 회귀 검사를 CI에 추가했습니다.
 범위와 남은 미판정 후보는 [실제 커밋 검토 기록](benchmarks/real-changes/README.md)에 있습니다. 독립적인 사람 검수는 아직 남아 있습니다.
 
-## 4.0에서 강화된 품질 항목
+## 요구사항 영향 탐색 (2026-12-01)
+
+커밋이 없는 새 요구사항을 입력하면 관련 코드·API·데이터 후보, 작업 순서(데이터 → 저장소 → 로직 → API → 검증),
+회귀 테스트 우선순위와 테스트 공백을 보여주고 Markdown 변경안으로 저장합니다.
+단어와 코드 이름의 일치, 정적 그래프 관계만 사용하며 AI 추측은 포함하지 않습니다.
+사용법과 한계는 [요구사항 영향 탐색](docs/REQUIREMENT_EXPLORER.md)을 참고합니다.
+
+## 프로젝트 진단 · 영향 전파 재생 · PR 위험 검사 (2026-12-01)
+
+- **프로젝트 진단**: 업로드 직후 핵심 메서드, API→테이블 흐름, 순환 의존·계층 위반 후보, 테스트 연결 공백을 보여주고 Markdown으로 저장합니다.
+- **영향 전파 재생**: 변경이 단계별로 어디까지 닿는지 근거 경로로 재생합니다.
+- **PR 위험 검사**: `./risk-gate.sh origin/main <프로젝트>` 로 병합 전에 영향 API·테이블·실행할 테스트를 확인하고, 정한 기준을 어기면 실패시킵니다.
+
+규칙과 한계는 [진단·전파 재생·위험 검사](docs/PROJECT_DIAGNOSIS_AND_RISK_GATE.md)를 참고합니다.
+
+## 자동 검증 항목
 
 - Core regression **62 assertions PASS**
 - Backend 전체 Java source syntax parse PASS
@@ -72,7 +87,7 @@ ZIP 커밋 SHA가 base/head와 다르면 분석을 중단하며, SHA는 사용�
 - Confidence-weighted traversal + cycle guard + hard node cap + pruning
 - UPSTREAM / DOWNSTREAM
 - source path + line range Impact Path
-- CRI 0–100 + LOW / MEDIUM / HIGH / CRITICAL
+- CRI 0–100 + LOW(0–24) / MEDIUM(25–49) / HIGH(50–74) / CRITICAL(75–100) — 제안서의 3단계에 최상위 구간 CRITICAL을 추가
 - CRI Breakdown: Blast Radius / Critical Surface / Propagation / Coupling / Test Gap
 - Evidence Confidence
 - LOCAL / FEATURE / SYSTEM 3단계 비교
@@ -177,9 +192,10 @@ powershell -ExecutionPolicy Bypass -File .\verify-final-strict.ps1
 
 ## 시연 권장 흐름
 
-1. `sample-spring-project.zip` 업로드
-2. `OrderService.createOrder()` 선택
-3. `3단계 비교` → LOCAL / FEATURE / SYSTEM 차이 확인
+1. `샘플로 체험` 클릭 (내장 `sample-spring-project.zip` 업로드, `OrderService.createOrder()` 자동 선택)
+2. 직접 준비한 코드는 `ZIP 선택`으로 업로드 후 변경 메서드 선택
+3. 업로드 직후 `프로젝트 진단`에서 우선 확인할 일과 핵심 메서드를 보고 `이 메서드 분석` → `전파 재생`
+   이어서 `3단계 비교` → LOCAL / FEATURE / SYSTEM 차이 확인
 4. SYSTEM 분석 → Payment / Inventory / Audit / Repository / Entity / Table / API / Test 광역 경로 확인
 5. Impact Path에서 실제 파일/라인 확인
 6. CRI Breakdown + Evidence Confidence 설명
@@ -200,7 +216,7 @@ Software Knowledge Graph에서 관찰된 변경 범위, 중요 영향 표면, �
 
 ## 품질 표현
 
-DevSphere AX 5.0은 **현재 정의한 MVP 및 실행 검증 범위에서 알려진 결함이 남지 않도록 반복 검증한 Zero-Known-Defect Release Candidate**를 목표로 합니다.
+DevSphere AX 5.0의 품질 주장은 **자동 검증이 실제로 확인한 범위**로 한정합니다. 확인하지 않은 환경과 입력은 [알려진 분석 경계](docs/KNOWN_LIMITATIONS.md)에 적습니다.
 
 모든 OS·네트워크·외부 API·미래 입력까지 포함한 수학적 의미의 “오류 0%”는 어떤 일반 소프트웨어도 정직하게 보장할 수 없습니다. 최종 발표 PC에서 `verify-final-strict.ps1`까지 통과한 상태를 최종 릴리스 승인 기준으로 사용합니다.
 

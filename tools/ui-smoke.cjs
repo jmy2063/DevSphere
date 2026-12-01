@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL}=require('node:url');
+const {richInsights}=require('./insight-test-support.cjs');
 
 async function main(){
   const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
@@ -43,6 +44,7 @@ async function main(){
       const url=new URL(route.request().url());
       let body;
       if(url.pathname==='/api/health')body={status:'UP',service:'fixture',time:'',neo4jConfigured:false};
+      else if(url.pathname.endsWith('/insights'))body=richInsights(root.id);
       else if(url.pathname.endsWith('/upload')){
         uploadRequests++;
         if(failUpload)return route.fulfill({status:400,json:{message:'Fixture upload failed'}});
@@ -67,7 +69,7 @@ async function main(){
     assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('type')),'file','ZIP picker must be keyboard focusable');
     await page.locator('input[type=file][accept=".zip"]').setInputFiles({name:'fixture.zip',mimeType:'application/zip',buffer:Buffer.from('fixture')});
     await page.getByText('준비 완료 · fixture').waitFor();
-    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='변경점 분석 입력');
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='프로젝트 진단');
     await page.getByRole('button',{name:'영향 분석',exact:true}).click();
     await page.getByRole('region',{name:'핵심 분석 결과'}).getByRole('heading',{name:root.name}).waitFor();
     await page.waitForFunction(()=>document.activeElement?.classList.contains('result-snapshot'));
