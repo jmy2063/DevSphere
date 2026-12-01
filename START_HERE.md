@@ -40,7 +40,7 @@ Frontend:
 
 ```bat
 cd frontend
-npm install
+npm ci
 npm run typecheck
 npm run build
 npm run dev
@@ -71,7 +71,10 @@ powershell -ExecutionPolicy Bypass -File .\verify-final-strict.ps1
 5. source file + line Evidence Path
 6. CRI Breakdown / Evidence Confidence
 7. Regression Test 후보
-8. 필요 시 GitHub PR/Commit 분석
+8. 준비한 ZIP과 일치하는 GitHub PR/Commit을 분석하고 소스 매핑 상태 확인
+9. `JSON 결과 저장`으로 분석 결과를 보관하고 `저장된 JSON 검토·비교`에서 다시 열기
+
+독립 검토에서는 [검토표](docs/INDEPENDENT_REVIEW_WORKSHEET.md)에 사람이 예상 영향을 먼저 기록한 뒤 프로그램 결과를 대조합니다. 앱의 테스트 목록은 실행 결과가 아닌 검토 후보입니다.
 
 ## 6. 반드시 통일할 표현
 

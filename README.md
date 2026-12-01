@@ -158,11 +158,11 @@ run-backend.bat
 기본 Backend: `http://127.0.0.1:8080`
 
 ### Frontend
-Node.js 20+:
+Node.js 20–24와 npm 10+:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run typecheck
 npm run build
 npm run dev
