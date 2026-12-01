@@ -74,6 +74,7 @@ jobs:
         run: |
           node tools/run-ui-smoke.cjs
           node tools/run-ui-smoke.cjs requirement-browser-smoke.cjs
+          node tools/run-ui-smoke.cjs onboarding-browser-smoke.cjs
 
       - name: Standalone HTML report browser checks
         timeout-minutes: 2

@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0 후속 (2026-12-01)
+- 요구사항 영향 탐색: 관련 코드·API·데이터 후보, 작업 순서, 회귀 테스트 우선순위, Markdown 변경안
+- 첫 실행 안내: 샘플 프로젝트 원클릭 체험, 서버 연결 안내와 다시 확인, 사용 순서·용어 도움말
+- 수정: 3단계 비교 카드의 위험등급 글자가 흰 배경에서 보이지 않던 문제
+- 문서의 버전 표기와 품질 표현 정리
+
 ## 4.0.0 Quality-Assured RC
 - Core regression assertions: 50 → 62
 - Java 17 `--release 17` verification

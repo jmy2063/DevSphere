@@ -1,6 +1,6 @@
 # DevSphere AX 5.0 Release Quality Statement
 
-DevSphere AX 5.0은 정의된 **Java 17 / Spring Boot / GitHub MVP 범위**에서 알려진 결함을 제거하는 것을 목표로 한 **Zero-Known-Defect Quality-Hardened Release**입니다.
+DevSphere AX 5.0은 정의된 **Java 17 / Spring Boot / GitHub MVP 범위**에서 아래 자동 검증을 통과한 상태를 릴리스 기준으로 삼습니다.
 
 ## 현재 자동 검증 범위
 
@@ -27,6 +27,6 @@ DevSphere AX 5.0은 정의된 **Java 17 / Spring Boot / GitHub MVP 범위**에�
 
 '오류가 절대 0%다'라는 수학적 보증 대신 다음 표현을 사용합니다.
 
-> 현재 정의한 MVP와 자동 검증 범위에서는 알려진 결함이 남지 않도록 반복 검증한 Zero-Known-Defect Release이며, 최종 실행 PC에서도 Strict Quality Gate를 통과한 상태를 릴리스 승인 기준으로 사용합니다.
+> 현재 정의한 MVP의 자동 검증 항목을 통과했으며, 최종 실행 PC에서도 Strict Quality Gate를 통과한 상태를 릴리스 승인 기준으로 사용합니다.
 
 외부 네트워크, GitHub API 정책, OS 보안정책, 사용자 JDK/Node/Gradle 설치상태처럼 프로젝트가 통제하지 못하는 환경까지 오류 0%를 보장하지는 않습니다.

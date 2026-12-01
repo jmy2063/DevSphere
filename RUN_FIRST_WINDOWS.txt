@@ -1,4 +1,4 @@
-DevSphere AX 4.0 — Windows 첫 실행
+DevSphere AX 5.0 — Windows 첫 실행
 
 1) JDK 17 이상 확인
    java -version

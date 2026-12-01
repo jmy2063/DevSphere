@@ -1,4 +1,4 @@
-# DevSphere AX 4.0 — Implementation Status
+# DevSphere AX 5.0 — Implementation Status
 
 ## 구현 완료
 - [x] Java/Spring AST static analysis
@@ -27,6 +27,13 @@
 - [x] backend semantic compile gate
 - [x] frontend semantic typecheck gate
 - [x] strict final-release verification script
+- [x] 요구사항 영향 탐색: 관련 코드·API·데이터 후보, 작업 순서, 테스트 우선순위 (38 assertions)
+- [x] 첫 실행 안내: 샘플 프로젝트 원클릭 체험, 서버 연결 안내, 용어 도움말
+
+## 제안서 목표 중 미완료 (측정 필요)
+- [ ] 사람이 독립적으로 작성한 Ground Truth 기준 Precision / Recall 측정
+- [ ] 테스트 추천 Top-k 적중률 측정
+- [ ] 수작업 대비 분석 시간 단축 측정
 
 ## 의도적 후속 확장
 - [ ] Multi-language analyzers

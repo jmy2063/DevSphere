@@ -1,4 +1,4 @@
-# DevSphere AX 4.0 — Quality Gate
+# DevSphere AX 5.0 — Quality Gate
 
 ## Gate A — Core deterministic regression
 
