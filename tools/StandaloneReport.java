@@ -67,7 +67,7 @@ public class StandaloneReport {
                 + ".two{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}.card h2{margin:0 0 14px;color:var(--navy);font-size:18px}"
                 + ".risk{display:flex;align-items:end;gap:14px}.score{font-size:58px;line-height:1;font-weight:900;color:var(--blue)}.level{font-size:20px;font-weight:800;color:var(--teal)}.muted{color:var(--muted);font-size:12px}"
                 + ".pill{display:inline-block;border-radius:999px;background:#e8f1ff;color:#1d5fd0;font-weight:700;font-size:11px;padding:3px 8px}.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}"
-                + "table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #edf2f7}.path{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.chain{margin:9px 0;font-size:13px;line-height:1.8}"
+                + "table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #edf2f7}.path{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.chain{margin:9px 0;font-size:13px;line-height:1.8;overflow-wrap:anywhere}"
                 + ".arrow{color:var(--teal);font-weight:900}ul{padding-left:20px;line-height:1.7}.footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}@media(max-width:800px){.grid,.areas,.two{grid-template-columns:1fr}.hero h1{font-size:30px}}";
 
         StringBuilder sb = new StringBuilder(16000);
@@ -86,7 +86,7 @@ public class StandaloneReport {
           .append("<div class='card' style='margin-top:18px'><h2>Impact Areas</h2><div class='areas'>").append(areas).append("</div></div>")
           .append("<div class='card' style='margin-top:18px'><h2>Evidence Paths</h2>").append(paths).append("</div>")
           .append("<div class='card' style='margin-top:18px'><h2>Grounded Explanation</h2><p>").append(esc(r.explanation())).append("</p></div>")
-          .append("<div class='footer'>Generated ").append(esc(Instant.now().toString())).append(" · DevSphere AX 4.0 QA</div></div></body></html>");
+          .append("<div class='footer'>Generated ").append(esc(Instant.now().toString())).append(" · DevSphere AX 5.0</div></div></body></html>");
         return sb.toString();
     }
 

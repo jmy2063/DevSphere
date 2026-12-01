@@ -142,7 +142,11 @@ jobs:
         run: bash ./report-demo.sh
 
       - name: Verify report artifact
-        run: test -s demo-output/DevSphere_AX_Report.html
+        env:
+          BROWSER_CHANNEL: chromium
+        run: |
+          test -s demo-output/DevSphere_AX_Report.html
+          node tools/standalone-demo-browser-smoke.cjs
 
   windows-installer:
     runs-on: windows-latest
