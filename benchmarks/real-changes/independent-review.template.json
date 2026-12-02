@@ -1,0 +1,51 @@
+{
+  "devsphere_revision": "",
+  "k": 3,
+  "cases": [
+    {
+      "id": "vet-html-redirect",
+      "revision": "500158f732419217507c7656904b8e6aa1bcc0d6",
+      "reviewer": "",
+      "evidence": "",
+      "gold_frozen_before_results": false,
+      "adjudication_complete": false,
+      "expected_structure": null,
+      "predicted_structure": null,
+      "expected_tests": null,
+      "ranked_tests": null,
+      "comparable_timing": false,
+      "manual_seconds": null,
+      "assisted_seconds": null
+    },
+    {
+      "id": "owner-search-redirect",
+      "revision": "500158f732419217507c7656904b8e6aa1bcc0d6",
+      "reviewer": "",
+      "evidence": "",
+      "gold_frozen_before_results": false,
+      "adjudication_complete": false,
+      "expected_structure": null,
+      "predicted_structure": null,
+      "expected_tests": null,
+      "ranked_tests": null,
+      "comparable_timing": false,
+      "manual_seconds": null,
+      "assisted_seconds": null
+    },
+    {
+      "id": "visit-description-length",
+      "revision": "f3c74834e31079f69855e9c9eddb34fceb40a8d9",
+      "reviewer": "",
+      "evidence": "",
+      "gold_frozen_before_results": false,
+      "adjudication_complete": false,
+      "expected_structure": null,
+      "predicted_structure": null,
+      "expected_tests": null,
+      "ranked_tests": null,
+      "comparable_timing": false,
+      "manual_seconds": null,
+      "assisted_seconds": null
+    }
+  ]
+}

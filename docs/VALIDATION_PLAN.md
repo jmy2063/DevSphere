@@ -1,5 +1,7 @@
 # Ground Truth 기반 평가 계획
 
+제안서 KPI를 제출용으로 측정하는 절차와 입력 양식은 [독립 정량 평가](INDEPENDENT_KPI_EVALUATION.md)에 있다. [기업 PoC와 사업화 로드맵](ENTERPRISE_POC_AND_ROADMAP.md)에서 기업 파일럿 범위와 단계별 판단 기준을 정리한다.
+
 현재 반복 실행 가능한 실제 소스 변경 계약은 [reviewed benchmark](../benchmarks/reviewed/README.md)의 3개 가정·21개 라벨입니다.
 에이전트가 소스를 검토해 작성한 포함·제외 계약으로, 아래의 독립적인 사람 검토·30개 이상 평가 목표를 완료한 데이터셋은 아닙니다.
 
