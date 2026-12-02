@@ -1,0 +1,14 @@
+{
+  "name": "petclinic-visit-description",
+  "repository": "https://github.com/spring-projects/spring-petclinic",
+  "license": "Apache-2.0",
+  "base": "3c7ab98ae7ebb433fad746ea891fd97f5103671b",
+  "head": "f3c74834e31079f69855e9c9eddb34fceb40a8d9",
+  "patch": "change.patch",
+  "patchSha256": "c46735b586d1d38a85616a7a6905326277693f8234f10c19f4a595fa12a7f48d",
+  "reviewer": "agent-authored; independent human review pending",
+  "files": [
+    "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java"
+  ]
+}

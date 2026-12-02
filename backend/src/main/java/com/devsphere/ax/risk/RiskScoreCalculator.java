@@ -11,34 +11,33 @@ import java.util.stream.Collectors;
  */
 public class RiskScoreCalculator {
     public RiskAssessment assess(Collection<GraphNode> impacted,
-                                 int maxDepth,
+                                 int productionDepth,
                                  int pathCount,
                                  double evidenceConfidence,
-                                 int directCount) {
-        List<GraphNode> meaningful = impacted.stream()
-                .filter(n -> n.type() != NodeType.PROJECT && n.type() != NodeType.PACKAGE)
+                                 int directCount,
+                                 Map<String, Double> confidenceByNode) {
+        List<GraphNode> structural = impacted.stream()
+                .filter(n -> n.type() != NodeType.PROJECT && n.type() != NodeType.PACKAGE && n.type() != NodeType.METHOD)
                 .toList();
-        List<GraphNode> structural = meaningful.stream().filter(n -> n.type() != NodeType.METHOD).toList();
+        List<GraphNode> production = structural.stream().filter(n -> n.type() != NodeType.TEST).toList();
 
         int blastRadius = structural.size();
         long services = structural.stream().filter(n -> n.type() == NodeType.SERVICE).count();
         long apis = structural.stream().filter(n -> n.type() == NodeType.API).count();
         long entities = structural.stream().filter(n -> n.type() == NodeType.ENTITY).count();
         long tables = structural.stream().filter(n -> n.type() == NodeType.TABLE).count();
-        long repositories = structural.stream().filter(n -> n.type() == NodeType.REPOSITORY).count();
-        long controllers = structural.stream().filter(n -> n.type() == NodeType.CONTROLLER).count();
         long tests = structural.stream().filter(n -> n.type() == NodeType.TEST).count();
-        Set<String> packages = structural.stream()
+        Set<String> packages = production.stream()
                 .map(n -> n.attributes().getOrDefault("package", ""))
                 .filter(s -> !s.isBlank()).collect(Collectors.toCollection(LinkedHashSet::new));
 
-        int breadth = breadthPoints(blastRadius, directCount);
-        int critical = Math.min(30,
-                (apis > 0 ? 10 : 0) + (tables > 0 ? 8 : 0) + (entities > 0 ? 5 : 0) +
-                (repositories > 0 ? 4 : 0) + (controllers > 0 ? 3 : 0));
-        int propagation = Math.min(20, depthPoints(maxDepth) + (pathCount >= 12 ? 6 : pathCount >= 6 ? 4 : pathCount >= 3 ? 2 : 0));
-        int coupling = Math.min(15,
-                (int)Math.min(8, services * 2) + Math.min(5, Math.max(0, packages.size() - 1) * 2) + (directCount >= 5 ? 2 : directCount >= 3 ? 1 : 0));
+        double weightedBreadth = production.stream().mapToDouble(n -> confidenceByNode.getOrDefault(n.id(), 0.0)).sum();
+        int breadth = (int) Math.round(25 * weightedBreadth / (weightedBreadth + 8));
+        int critical = Math.min(30, (int) Math.round(production.stream()
+                .mapToDouble(n -> surfaceWeight(n.type()) * confidenceByNode.getOrDefault(n.id(), 0.0)).sum()));
+        int propagation = Math.min(20, Math.max(0, productionDepth - 1) * 3 + Math.min(5, (int) weightedBreadth));
+        int coupling = Math.min(15, (int) Math.min(8, services * 2)
+                + Math.min(7, Math.max(0, packages.size() - 1) * 2));
         int testGap = tests == 0 ? 10 : tests == 1 ? 6 : tests <= 3 ? 3 : 0;
 
         int score = Math.min(100, breadth + critical + propagation + coupling + testGap);
@@ -55,7 +54,7 @@ public class RiskScoreCalculator {
         if (entities + tables > 0) reasons.add("데이터 계층 Entity/Table " + (entities + tables) + "개가 영향 경로에 포함됨");
         if (services >= 2) reasons.add("다중 Service " + services + "개로 영향이 전파됨");
         if (packages.size() >= 2) reasons.add("패키지 경계 " + packages.size() + "개를 가로지르는 변경 영향");
-        if (maxDepth >= 4) reasons.add("최대 전파 깊이 " + maxDepth + " 단계의 광역 영향 경로 탐지");
+        if (productionDepth >= 4) reasons.add("최대 전파 깊이 " + productionDepth + " 단계의 광역 영향 경로 탐지");
         if (tests == 0) reasons.add("연결된 회귀 테스트가 탐지되지 않아 검증 공백 위험이 큼");
         else reasons.add("연결된 회귀 테스트 후보 " + tests + "개 탐지");
         reasons.add("근거 신뢰도 " + Math.round(evidenceConfidence * 100) + "% — 낮은 신뢰도 경로는 범위 탐색에서 자동 가지치기");
@@ -65,18 +64,14 @@ public class RiskScoreCalculator {
                 (int)(entities + tables), (int)tests, pathCount);
     }
 
-    private int breadthPoints(int count, int directCount) {
-        int points = count <= 2 ? 5 : count <= 5 ? 10 : count <= 10 ? 16 : count <= 20 ? 22 : 25;
-        if (directCount >= 6) points = Math.min(25, points + 2);
-        return points;
-    }
-
-    private int depthPoints(int d) {
-        if (d <= 1) return 2;
-        if (d == 2) return 6;
-        if (d == 3) return 10;
-        if (d == 4) return 14;
-        return 18;
+    private int surfaceWeight(NodeType type) {
+        return switch (type) {
+            case API -> 10;
+            case TABLE -> 8;
+            case ENTITY -> 3;
+            case REPOSITORY -> 2;
+            default -> 0;
+        };
     }
 
     public String level(int score) {

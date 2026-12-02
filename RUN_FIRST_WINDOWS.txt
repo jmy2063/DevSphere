@@ -8,7 +8,7 @@ DevSphere AX 5.0 — Windows 첫 실행
    verify-core.bat
 
 3) 반드시 아래 문구 확인
-   ALL CORE TESTS PASSED: 62
+   ALL CORE TESTS PASSED: 64
 
 4) 핵심 분석 데모
    core-demo.bat

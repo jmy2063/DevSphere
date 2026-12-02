@@ -15,7 +15,7 @@ verify-core.bat
 성공:
 
 ```text
-ALL CORE TESTS PASSED: 62
+ALL CORE TESTS PASSED: 64
 ```
 
 ## 2. Standalone 실동작 데모

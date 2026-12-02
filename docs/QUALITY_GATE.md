@@ -9,7 +9,7 @@ verify-core.bat
 Required:
 
 ```text
-ALL CORE TESTS PASSED: 62
+ALL CORE TESTS PASSED: 64
 ```
 
 ## Gate B — Semantic source verification

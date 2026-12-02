@@ -8,7 +8,7 @@
 
 ## 1. Core 엔진
 - `verify-core.bat`
-- 마지막 줄 `ALL CORE TESTS PASSED: 62` 확인
+- 출력에 `ALL CORE TESTS PASSED: 64`가 있고 명령이 성공했는지 확인
 - `core-demo.bat` 실행 결과 확인
 
 ## 2. Backend

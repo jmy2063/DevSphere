@@ -1,0 +1,1 @@
+visit-description-length	petclinic-visit-description	f3c74834e31079f69855e9c9eddb34fceb40a8d9	org.springframework.samples.petclinic.owner.Visit	LOCAL	Visit description longer than 255 characters fails validation when creating a visit

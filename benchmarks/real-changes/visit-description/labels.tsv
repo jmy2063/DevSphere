@@ -1,0 +1,3 @@
+visit-description-length	INCLUDE	api:POST:/owners/{ownerId}/pets/{petId}/visits/new	src/main/java/org/springframework/samples/petclinic/owner/VisitController.java	@Valid Visit visit	POST validates the submitted Visit model
+visit-description-length	INCLUDE	org.springframework.samples.petclinic.owner.VisitControllerTests	src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java	processNewVisitFormHasErrorsWhenDescriptionIsTooLong	Upstream regression checks validation of a 256-character description
+visit-description-length	EXCLUDE	api:GET:/vets	src/main/java/org/springframework/samples/petclinic/vet/VetController.java	public @ResponseBody Vets showResourcesVetList()	Veterinarian directory does not use Visit validation

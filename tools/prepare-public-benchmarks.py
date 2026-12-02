@@ -7,6 +7,12 @@ import subprocess
 ROOT=Path(__file__).resolve().parents[1]
 CACHE=ROOT/'.benchmark-cache'
 SOURCES=json.loads((ROOT/'benchmarks/public/sources.json').read_text(encoding='utf-8'))['sources']
+reviews=[(path.parent,json.loads(path.read_text(encoding='utf-8')))
+         for path in sorted((ROOT/'benchmarks/real-changes').rglob('source.json'))]
+for _, metadata in reviews:
+    if 'name' in metadata:
+        SOURCES.append(dict(name=metadata['name'], repository=metadata['repository']+'.git',
+                            commit=metadata['head'], sourceRoot='.'))
 for entry in SOURCES:
     target=CACHE/entry['name']
     if not target.exists():
@@ -27,9 +33,7 @@ for entry in SOURCES:
     print(entry['name'],entry['commit'],flush=True)
 
 # Replay the exact upstream patch behind the real-change review, not a hypothetical edit.
-review=ROOT/'benchmarks/real-changes'
-if (review/'source.json').exists():
-    metadata=json.loads((review/'source.json').read_text(encoding='utf-8'))
+for review, metadata in reviews:
     entry=next(s for s in SOURCES if s['commit']==metadata['head'] and s['repository'].removesuffix('.git')==metadata['repository'])
     target=CACHE/entry['name']
     base=metadata['base']
@@ -45,7 +49,7 @@ if (review/'source.json').exists():
     if sorted(changed)!=sorted(paths):
         raise RuntimeError('Reviewed patch file list is not the whole pinned commit change')
     patch=subprocess.check_output(['git','-C',str(target),'diff','--no-ext-diff','--no-textconv','--no-color','--unified=3','--src-prefix=a/','--dst-prefix=b/',base,metadata['head'],'--',*paths])
-    expected=(review/'pagination.patch').read_bytes()
+    expected=(review/metadata.get('patch','pagination.patch')).read_bytes()
     if patch!=expected or hashlib.sha256(patch).hexdigest()!=metadata['patchSha256']:
         raise RuntimeError('Reviewed upstream patch differs from pinned before/after source')
     print('Real change patch verified:',base,'->',metadata['head'],flush=True)

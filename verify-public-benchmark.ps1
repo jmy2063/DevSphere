@@ -13,3 +13,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Reviewed impact benchmark compilation failed' 
 if ($LASTEXITCODE -ne 0) { throw 'Reviewed impact contract failed' }
 & java '-Dfile.encoding=UTF-8' -cp $publicBuild ReviewedImpactBenchmark $PSScriptRoot '--dataset=benchmarks/real-changes' '--output-prefix=real-change'
 if ($LASTEXITCODE -ne 0) { throw 'Real change impact contract failed' }
+& java '-Dfile.encoding=UTF-8' -cp $publicBuild ReviewedImpactBenchmark $PSScriptRoot '--dataset=benchmarks/real-changes/visit-description' '--output-prefix=visit-description'
+if ($LASTEXITCODE -ne 0) { throw 'Visit description impact contract failed' }

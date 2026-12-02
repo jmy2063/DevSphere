@@ -75,6 +75,17 @@ public class CoreTestSuite {
         check(methodResult.paths().stream().anyMatch(p -> p.steps().stream().anyMatch(s -> s.name().equals("OrderService.createOrder()"))), "Changed method preserved in evidence path");
         check(methodResult.paths().stream().anyMatch(p -> p.steps().size() >= 3), "Multi-hop method path generated");
 
+        var analyzer = new ImpactAnalyzer();
+        var featureOrder = analyzer.analyze(graph, method.id(), AnalysisScope.FEATURE, null);
+        var controllerMethod = graph.nodes().stream()
+                .filter(n -> n.name().equals("OrderController.createOrder()") && n.type() == NodeType.METHOD)
+                .findFirst().orElseThrow();
+        var featureController = analyzer.analyze(graph, controllerMethod.id(), AnalysisScope.FEATURE, null);
+        check(featureOrder.riskScore() > featureController.riskScore()
+                && !featureController.riskLevel().equals("CRITICAL"), "CRI differentiates broad service and controller changes");
+        check(featureOrder.riskBreakdown().values().stream().mapToInt(Integer::intValue).sum() == featureOrder.riskScore(),
+                "CRI components add up to the reported score");
+
         // Overload disambiguation: createOrder() calls PaymentService.pay() with zero args only.
         var paymentMethods = graph.nodes().stream()
                 .filter(n -> n.type() == NodeType.METHOD)

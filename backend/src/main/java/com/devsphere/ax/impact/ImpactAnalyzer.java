@@ -136,7 +136,15 @@ public class ImpactAnalyzer {
         List<ImpactResult.ImpactPath> paths = buildPaths(graph, changed, impact, best, startingAnchors, effectiveScope);
         List<ImpactResult.ImpactArea> areas = buildAreas(impact, graph);
 
-        RiskAssessment assessment = risk.assess(impactedNodes, actualDepth, paths.size(), evidenceConfidence, direct.size());
+        Map<String, Double> confidenceByNode = new HashMap<>();
+        int productionDepth = 0;
+        for (GraphNode node : impactedNodes) {
+            Visit visit = impact.get(node.id());
+            confidenceByNode.put(node.id(), visit.confidence());
+            if (node.type() != NodeType.TEST) productionDepth = Math.max(productionDepth, visit.depth());
+        }
+        RiskAssessment assessment = risk.assess(impactedNodes, productionDepth, paths.size(),
+                evidenceConfidence, direct.size(), confidenceByNode);
         String explanation = buildExplanation(changed, effectiveScope, assessment, direct, apis, entities, tests, actualDepth);
 
         return new ImpactResult(

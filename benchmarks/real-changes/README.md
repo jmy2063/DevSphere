@@ -1,4 +1,6 @@
-# 실제 커밋: Petclinic 페이지 범위 리다이렉트
+# 실제 커밋 영향 검토
+
+## Petclinic 페이지 범위 리다이렉트
 
 검토일: 2026-10-17. 가정한 수정이 아닌 [실제 upstream 커밋](https://github.com/spring-projects/spring-petclinic/commit/500158f732419217507c7656904b8e6aa1bcc0d6)의 두 변경 메서드를 검토합니다.
 
@@ -40,4 +42,14 @@ METHOD 분석의 시작 anchor에서, 소유 클래스의 메서드와 `HANDLED_
 
 기존 합성 30개·소스 구조 30개·가정 기반 21개 계약에 이 2개 사례/7개 라벨을 추가했고 CI에서 실패 시 중단합니다. `ControllerApiBoundaryTest`는 모든 분석 범위의 메서드/공유 helper, 클래스 전체 변경, 미매핑 API fallback을 별도로 검사합니다.
 
-독립적인 사람의 검토, 다른 실제 커밋, 미판정 후보 전체의 정답화, 런타임 테스트 실행 및 CRI 순위 보정은 남아 있습니다. 이 결과로 MVP의 독립 Ground Truth 완료 항목을 체크하지 않습니다.
+## Petclinic 방문 설명 길이 검증
+
+두 번째 [실제 upstream 커밋](https://github.com/spring-projects/spring-petclinic/commit/f3c74834e31079f69855e9c9eddb34fceb40a8d9)은 방문 설명을 최대 255자로 제한합니다.
+`Visit` 클래스 변경을 LOCAL로 분석해서 설명을 검증하는 방문 등록 POST와 `VisitControllerTests`가 포함되고 별도 수의사 목록 API가 제외되는지 확인합니다.
+[검토 대상과 근거](visit-description/labels.tsv)와 [커밋 및 패치 출처](visit-description/source.json)를 참고하세요.
+
+두 실제 커밋의 3개 사례에서 명시적 라벨 10개가 모두 통과했습니다. 방문 설명 사례의 미판정 후보 21개와 경로는
+`benchmark-output/visit-description-predictions.tsv`에 기록됩니다. CRI 변경 후 현재 점수는 수의사 HTML 41, 소유자 검색 50, 방문 설명 55입니다. 위 표는 당시 분석기 수정 전후의 기록입니다.
+고정한 upstream HEAD에서 JDK 17로 `bash mvnw -Dtest=VisitControllerTests test`를 실행해 방문 컨트롤러 테스트 5개가 통과했습니다.
+
+라벨은 에이전트의 소스·diff 검토를 바탕으로 작성했습니다. 독립적인 사람의 검토, 미판정 후보 판정 및 더 다양한 프로젝트의 실제 변경 검증은 남아 있습니다.

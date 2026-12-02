@@ -61,7 +61,7 @@ public final class GateMarkdown {
                     .append(" | ").append(text(f.note())).append(" |\n"));
             out.append("\n</details>\n\n");
         }
-        out.append("정적 분석에 근거한 검토 후보입니다. CRI는 장애 확률이 아니며, 작은 프로젝트에서는 높게 몰릴 수 있습니다.\n");
+        out.append("정적 분석에 근거한 검토 후보입니다. CRI는 분석 범위와 근거 신뢰도를 반영한 상대 위험지수입니다.\n");
         return out.toString();
     }
 

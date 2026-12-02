@@ -38,6 +38,9 @@ jobs:
       - name: Core deterministic regression
         run: bash ./verify-core.sh
 
+      - name: PR risk gate command and exit codes
+        run: bash tools/risk-gate-ci-smoke.sh
+
       - name: Synthetic impact benchmark and evaluation regression
         run: bash ./verify-benchmark.sh
 
@@ -66,7 +69,13 @@ jobs:
 
       - name: Install browser for UI regression
         working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            echo "Browser dependency download failed (attempt $attempt/3); retrying."
+            sleep 15
+          done
+          exit 1
 
       - name: Browser UI regression with deterministic API fixtures
         timeout-minutes: 3
@@ -142,7 +151,11 @@ jobs:
         run: bash ./report-demo.sh
 
       - name: Verify report artifact
-        run: test -s demo-output/DevSphere_AX_Report.html
+        env:
+          BROWSER_CHANNEL: chromium
+        run: |
+          test -s demo-output/DevSphere_AX_Report.html
+          node tools/standalone-demo-browser-smoke.cjs
 
   windows-installer:
     runs-on: windows-latest
@@ -184,3 +197,22 @@ jobs:
           path: release-output/*
           if-no-files-found: error
           retention-days: 7
+
+  pr-risk:
+    name: PR change risk
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Report change risk
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash ./risk-gate.sh "$BASE_SHA" . --out "$GITHUB_STEP_SUMMARY"

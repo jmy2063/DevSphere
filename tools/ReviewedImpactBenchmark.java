@@ -35,7 +35,7 @@ public class ReviewedImpactBenchmark {
             Process process=new ProcessBuilder("git","-C",repo.toString(),"rev-parse","HEAD").redirectErrorStream(true).start();
             String actualCommit=new String(process.getInputStream().readAllBytes(),StandardCharsets.UTF_8).trim();
             if(process.waitFor()!=0||!actualCommit.equals(c[2]))throw new IllegalStateException("Pinned source revision changed: "+c[1]);
-            Path source=c[1].equals("spring-petclinic")?repo:repo.resolve("complete");
+            Path source=Files.isDirectory(repo.resolve("src/main/java"))?repo:repo.resolve("complete");
             var parsed=new JavaStaticAnalyzer().analyzeDirectoryDetailed(source);
             if(!parsed.warnings().isEmpty())throw new AssertionError(parsed.warnings());
             var graph=new GraphBuilder().build(c[1],parsed.classes());
@@ -78,7 +78,7 @@ public class ReviewedImpactBenchmark {
             provenance.add(c[0]+"\t"+c[1]+"\t"+actualCommit);
             System.out.println(c[0]+": labelled TP="+tp+" FP="+fp+" FN="+fn+" TN="+tn+"; unlabelled="+unlabelled+"; tests="+result.tests().size()+"; CRI="+result.riskScore());
         }
-        for(String file:List.of("backend/src/main/java/com/devsphere/ax/impact/ImpactAnalyzer.java",root.relativize(datasetPath.resolve("cases.tsv")).toString().replace('\\','/'),root.relativize(datasetPath.resolve("labels.tsv")).toString().replace('\\','/')))
+        for(String file:List.of("backend/src/main/java/com/devsphere/ax/impact/ImpactAnalyzer.java","backend/src/main/java/com/devsphere/ax/risk/RiskScoreCalculator.java",root.relativize(datasetPath.resolve("cases.tsv")).toString().replace('\\','/'),root.relativize(datasetPath.resolve("labels.tsv")).toString().replace('\\','/')))
             provenance.add("sha256\t"+file+"\t"+HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(root.resolve(file)))));
         Files.write(output.resolve(prefix+"-label-results.tsv"),results,StandardCharsets.UTF_8);
         Files.write(output.resolve(prefix+"-summary.tsv"),summary,StandardCharsets.UTF_8);
